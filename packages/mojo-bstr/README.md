@@ -110,7 +110,7 @@ The API covers searching, splitting, byte transforms, and UTF-8 decoding.
 | Memchr additions | `memchr`, `memrchr`, `memchr2`, `memrchr2`, `memchr3`, `memrchr3` |
 | Streaming matches/splits | `find_iter`, `rfind_iter`, `split_str`, `rsplit_str`, `splitn_str`, `rsplitn_str`, `split_once_str`, `rsplit_once_str` |
 | Owned output | `replace`, `replacen`, `replace_into`, `replacen_into`, `repeatn` |
-| Lines/fields/trim | `lines`, `lines_with_terminator`, `fields`, `fields_with`, `trim`, `trim_start`, `trim_end`, `trim_with`, `trim_start_with`, `trim_end_with`, `is_whitespace` |
+| Lines/fields/trim | `lines`, `lines_by_byte`, `lines_with_terminator`, `fields`, `fields_with`, `trim`, `trim_start`, `trim_end`, `trim_with`, `trim_start_with`, `trim_end_with`, `is_whitespace` |
 | UTF-8 | `decode_utf8`, `decode_last_utf8`, `decode_utf8_lossy`, `decode_last_utf8_lossy`, `validate_utf8`, `is_utf8`, `chars`, `char_indices`, `utf8_chunks`, `to_str_lossy`, `to_str_lossy_into` |
 | Byte transforms | `is_ascii`, `find_non_ascii_byte`, `to_ascii_lowercase`, `to_ascii_uppercase`, `make_ascii_lowercase`, `make_ascii_uppercase`, `reverse_bytes`, `reverse_chars`, `escape_bytes`, `unescape_bytes` |
 
@@ -136,6 +136,8 @@ The API covers searching, splitting, byte transforms, and UTF-8 decoding.
   unchanged replacement output, or an empty repetition.
 - Lines strip LF and a directly preceding CR; bare CR is data. A final LF
   does not create an extra empty line. Empty input yields no lines.
+  `lines` uses `find_byte` to locate each LF. For very short records,
+  `lines_by_byte` returns the same borrowed spans using a byte-by-byte scan.
 - Malformed UTF-8 consumes maximal subparts and decodes to U+FFFD.
   `decode_utf8` returns `(scalar, consumed, valid)`, and `validate_utf8` returns
   `(valid_up_to, error_len)` with 0 for success and -1 for truncation.

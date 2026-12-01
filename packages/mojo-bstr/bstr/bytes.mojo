@@ -228,7 +228,9 @@ def repeatn(s: Span[mut=False, UInt8, _], n: Int) raises -> List[UInt8]:
 
 
 @fieldwise_init
-struct Lines[keep_terminator: Bool, origin: ImmOrigin](ImplicitlyCopyable, Iterator):
+struct Lines[keep_terminator: Bool, origin: ImmOrigin, by_byte: Bool = False](
+    ImplicitlyCopyable, Iterator
+):
     """Borrowed LF-delimited lines; CR is stripped only immediately before LF."""
 
     var s: Span[UInt8, Self.origin]
@@ -238,24 +240,38 @@ struct Lines[keep_terminator: Bool, origin: ImmOrigin](ImplicitlyCopyable, Itera
     def __iter__(self) -> Self:
         return self
 
+    @inline(.always)
     def __next__(mut self) raises StopIteration -> Self.Element:
         if self.start == len(self.s):
             raise StopIteration()
         var start = self.start
-        var pos = find_byte(self.s[start:], 10)
-        var end = len(self.s) if pos < 0 else start + pos + 1
-        self.start = end
-        comptime if not Self.keep_terminator:
-            if pos >= 0:
+        var end = start
+        comptime if Self.by_byte:
+            while end < len(self.s) and self.s[end] != 10:
+                end += 1
+        else:
+            var pos = find_byte(self.s[start:], 10)
+            end = len(self.s) if pos < 0 else start + pos
+        if end == len(self.s):
+            self.start = end
+            return self.s[start:]
+        self.start = end + 1
+        comptime if Self.keep_terminator:
+            return self.s[start : self.start]
+        else:
+            if end > start and self.s[end - 1] == 13:
                 end -= 1
-                if end > start and self.s[end - 1] == 13:
-                    end -= 1
-        return self.s[start:end]
+            return self.s[start:end]
 
 
 def lines[o: ImmOrigin](s: Span[UInt8, o]) -> Lines[False, o]:
     """Lines without LF/CRLF. No extra empty line after a final LF."""
     return Lines[False, o](s, 0)
+
+
+def lines_by_byte[o: ImmOrigin](s: Span[UInt8, o]) -> Lines[False, o, True]:
+    """Yield the same borrowed lines as `lines`, scanning byte by byte for short records."""
+    return Lines[False, o, True](s, 0)
 
 
 def lines_with_terminator[o: ImmOrigin](s: Span[UInt8, o]) -> Lines[True, o]:

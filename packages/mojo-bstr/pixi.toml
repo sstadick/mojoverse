@@ -7,7 +7,7 @@ requires-pixi = ">=0.76"
 
 [package]
 name = "mojo-bstr"
-version = "0.1.0"
+version = "0.2.0"
 publish = true
 description = "Arbitrary byte strings and UTF-8 utilities for Mojo"
 license = "MIT"
