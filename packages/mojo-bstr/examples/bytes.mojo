@@ -1,12 +1,12 @@
 from std.testing import assert_equal, assert_true
-from bstr import memchr, lines, trim, to_str_lossy, replace
+from bstr import memchr, lines_by_byte, trim, to_str_lossy, replace
 
 
 def main() raises:
     var raw: List[UInt8] = [32, 97, 0, 255, 13, 10, 98]
     assert_equal(memchr(0, Span(raw)), 2)
     var sizes = List[Int]()
-    for line in lines(Span(raw)):
+    for line in lines_by_byte(Span(raw)):
         sizes.append(len(trim(line)))
     assert_equal(sizes, [3, 1])
     var valid = to_str_lossy(Span(raw))

@@ -39,6 +39,7 @@ from .bytes import (
     replacen_into,
     repeatn,
     lines,
+    lines_by_byte,
     lines_with_terminator,
     find_non_ascii_byte,
     is_ascii,

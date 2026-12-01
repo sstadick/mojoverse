@@ -66,6 +66,9 @@ def snapshot(s: Span[UInt8, _], needle: Span[UInt8, _], n: Int) raises -> String
     for part in lines(s):
         hex_bytes(output, part)
     output += "|"
+    for part in lines_by_byte(s):
+        hex_bytes(output, part)
+    output += "|"
     for part in lines_with_terminator(s):
         hex_bytes(output, part)
     output += "|" + String(find(s, needle)) + "," + String(rfind(s, needle)) + ","

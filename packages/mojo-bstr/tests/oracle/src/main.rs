@@ -73,9 +73,12 @@ fn snapshot(s: &[u8], needle: &[u8], n: usize) -> String {
     for p in s.fields() {
         hex(&mut out, p);
     }
-    out.push('|');
-    for p in ByteSlice::lines(s) {
-        hex(&mut out, p);
+    // Both lines and lines_by_byte must yield Rust bstr's lines.
+    for _ in 0..2 {
+        out.push('|');
+        for p in ByteSlice::lines(s) {
+            hex(&mut out, p);
+        }
     }
     out.push('|');
     for p in s.lines_with_terminator() {
