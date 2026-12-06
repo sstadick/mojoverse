@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.26.0
+
+- Use `enumerate` and other standard iterator adapters with `SplitIterator` and with a consumed `DelimReader` (`enumerate(reader^)`).
+
 ## v0.25.0
 
 - Embed file contents at compile time with the byte and UTF-8 string helpers in `extramojo.utils`.

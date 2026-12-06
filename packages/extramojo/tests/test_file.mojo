@@ -173,9 +173,10 @@ def test_delim_reader_writer(file: Path) raises:
         has_header=True,
     )
     var count = 0
-    for item in reader^:
-        assert_equal(to_write[count].index, item.index)
-        assert_equal(to_write[count].name, item.name)
+    for index, item in enumerate(reader^):
+        assert_equal(index, count)
+        assert_equal(to_write[index].index, item.index)
+        assert_equal(to_write[index].name, item.name)
         count += 1
     assert_equal(count, len(to_write))
     print("Successful delim_writer")

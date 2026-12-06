@@ -266,10 +266,10 @@ struct StartEnd(
 
 
 struct SplitIterator[is_mutable: Bool, //, origin: Origin[mut=is_mutable]](
-    Copyable, Movable
+    Copyable, Iterable, IterableOwned, Iterator, Movable
 ):
     """
-    Get an iterator the yields the splits from the input `to_split` string.
+    Iterate over byte spans separated by a single byte.
 
     TODO: these test run fine in the test module, but not in doctests.
 
@@ -310,6 +310,11 @@ struct SplitIterator[is_mutable: Bool, //, origin: Origin[mut=is_mutable]](
     var split_on: UInt8
     var current: Int
     var len: Int
+    comptime Element = Span[UInt8, Self.origin]
+    comptime IteratorType[
+        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
+    ]: Iterator = Self
+    comptime IteratorOwnedType: Iterator = Self
 
     def __init__(out self, to_split: Span[UInt8, Self.origin], split_on: UInt8):
         self.inner = to_split
@@ -320,7 +325,10 @@ struct SplitIterator[is_mutable: Bool, //, origin: Origin[mut=is_mutable]](
     def __iter__(var self) -> Self:
         return self^
 
-    def __next__(mut self) raises StopIteration -> Span[UInt8, Self.origin]:
+    def __iter__(ref self) -> Self:
+        return self.copy()
+
+    def __next__(mut self) raises StopIteration -> Self.Element:
         if self.current >= len(self.inner):
             self.len = 0
             raise StopIteration()

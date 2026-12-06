@@ -18,6 +18,14 @@ def bad() -> Span[UInt8, ImmStaticOrigin]:
 def main():
     print(bad()[0])
 ''',
+    "dangling_enumerated_line": '''from bstr import lines
+def bad() raises -> Span[UInt8, ImmStaticOrigin]:
+    var data: List[UInt8] = [97]
+    var numbered = enumerate(lines(Span(data)))
+    return next(numbered)[1]
+def main() raises:
+    print(bad()[0])
+''',
     "mutation": '''from bstr import trim
 def main():
     var data: List[UInt8] = [32, 97]
@@ -48,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix="bstr-origins-") as directory:
             continue
         assert result.returncode != 0, f"{name} unexpectedly compiled"
         assert "error:" in result.stderr, result.stderr
-        if name == "dangling":
+        if name in ("dangling", "dangling_enumerated_line"):
             assert "origin_of(data)" in result.stderr and "ImmStaticOrigin" in result.stderr, result.stderr
         print(result.stderr)
         print(f"{name}: rejected; inspect the diagnostic above")

@@ -1,3 +1,4 @@
+from std.iter import filter, map
 from std.testing import assert_equal, assert_true, assert_false, assert_raises, TestSuite
 from bstr import *
 
@@ -102,6 +103,50 @@ def test_utf8_predicates_and_errors() raises:
     for invalid_cp in [-1, 0xD800, 0xDFFF, 0x110000]:
         with assert_raises():
             _ = find_char(Span(data), invalid_cp)
+
+
+def test_borrowed_iterator_composition() raises:
+    var text = String("ab cd")
+    var data = text.as_bytes()
+    var sep = " ".as_bytes()
+    var pieces = List[Int]()
+    for i, pair in enumerate(zip(split_str(data, sep), fields(data))):
+        var part, field = pair
+        assert_true(part == field)
+        assert_true(part.unsafe_ptr() == data[i * 3 :].unsafe_ptr())
+        pieces.append(len(part))
+    assert_equal(pieces, [2, 2])
+    assert_equal(List(enumerate(find_iter(data, sep))), [(0, 2)])
+
+    var cursor = lines("a\nb\nc".as_bytes())
+    assert_true(next(cursor) == "a".as_bytes())
+    var numbered = enumerate(cursor, start=4)
+    var index, line = next(numbered)
+    assert_equal(index, 4)
+    assert_true(line == "b".as_bytes())
+    assert_true(next(cursor) == line)
+
+
+def test_utf8_iterator_composition() raises:
+    var bytes: List[UInt8] = [65, 255, 66]
+    var data = Span(bytes)
+    var chunks = List[Int]()
+    for i, chunk in enumerate(utf8_chunks(data)):
+        assert_equal(i, len(chunks))
+        chunks.append(len(chunk[1]))
+    assert_equal(chunks, [1, 0])
+    assert_equal(
+        List(enumerate(char_indices(data))), [(0, (0, 1, 65)), (1, (1, 2, 65533)), (2, (2, 3, 66))]
+    )
+
+    def is_uppercase_ascii(cp: Int) -> Bool:
+        return ord("A") <= cp <= ord("Z")
+
+    def lowercase(var cp: Int) -> Int:
+        return cp + 32
+
+    var letters = filter(chars(data), is_uppercase_ascii)
+    assert_equal(List(enumerate(map(letters, lowercase))), [(0, 97), (1, 98)])
 
 
 def main() raises:
