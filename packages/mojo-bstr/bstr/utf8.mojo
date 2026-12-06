@@ -81,14 +81,18 @@ def is_utf8(s: Span[mut=False, UInt8, _]) -> Bool:
 
 
 @fieldwise_init
-struct CharIndices[origin: ImmOrigin](ImplicitlyCopyable, Iterator):
+struct CharIndices[origin: ImmOrigin](ImplicitlyCopyable, Iterable, Iterator):
     """Streaming (start, exclusive end, scalar) in original byte coordinates."""
 
     var s: Span[UInt8, Self.origin]
     var cursor: Int
     comptime Element = Tuple[Int, Int, Int]
 
-    def __iter__(self) -> Self:
+    comptime IteratorType[
+        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
+    ]: Iterator = Self
+
+    def __iter__(ref self) -> Self:
         return self
 
     def __next__(mut self) raises StopIteration -> Self.Element:
@@ -106,13 +110,17 @@ def char_indices[o: ImmOrigin](s: Span[UInt8, o]) -> CharIndices[o]:
 
 
 @fieldwise_init
-struct Chars[origin: ImmOrigin](ImplicitlyCopyable, Iterator):
+struct Chars[origin: ImmOrigin](ImplicitlyCopyable, Iterable, Iterator):
     """Streaming decoded scalars, replacing malformed subparts with U+FFFD."""
 
     var indices: CharIndices[Self.origin]
     comptime Element = Int
 
-    def __iter__(self) -> Self:
+    comptime IteratorType[
+        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
+    ]: Iterator = Self
+
+    def __iter__(ref self) -> Self:
         return self
 
     def __next__(mut self) raises StopIteration -> Int:
@@ -125,14 +133,18 @@ def chars[o: ImmOrigin](s: Span[UInt8, o]) -> Chars[o]:
 
 
 @fieldwise_init
-struct UTF8Chunks[origin: ImmOrigin](ImplicitlyCopyable, Iterator):
+struct UTF8Chunks[origin: ImmOrigin](ImplicitlyCopyable, Iterable, Iterator):
     """Streaming pairs of valid bytes and one malformed subpart, both borrowed."""
 
     var s: Span[UInt8, Self.origin]
     var cursor: Int
     comptime Element = Tuple[Span[UInt8, Self.origin], Span[UInt8, Self.origin]]
 
-    def __iter__(self) -> Self:
+    comptime IteratorType[
+        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
+    ]: Iterator = Self
+
+    def __iter__(ref self) -> Self:
         return self
 
     def __next__(mut self) raises StopIteration -> Self.Element:
@@ -234,7 +246,7 @@ def trim[o: ImmOrigin](s: Span[UInt8, o]) -> Span[UInt8, o]:
 
 
 @fieldwise_init
-struct Fields[origin: ImmOrigin, P: (def(Int) -> Bool) & Copyable](Copyable):
+struct Fields[origin: ImmOrigin, P: (def(Int) -> Bool) & Copyable](Copyable, Iterable, Iterator):
     """Nonempty borrowed fields separated by decoded scalars accepted by predicate."""
 
     var s: Span[UInt8, Self.origin]
@@ -242,7 +254,11 @@ struct Fields[origin: ImmOrigin, P: (def(Int) -> Bool) & Copyable](Copyable):
     var cursor: Int
     comptime Element = Span[UInt8, Self.origin]
 
-    def __iter__(self) -> Self:
+    comptime IteratorType[
+        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
+    ]: Iterator = Self
+
+    def __iter__(ref self) -> Self:
         return self.copy()
 
     def __next__(mut self) raises StopIteration -> Self.Element:

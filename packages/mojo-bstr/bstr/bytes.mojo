@@ -23,7 +23,7 @@ def ends_with_str(s: Span[mut=False, UInt8, _], suffix: Span[mut=False, UInt8, _
 
 @fieldwise_init
 struct Matches[reverse: Bool, origin: ImmOrigin, needle_origin: ImmOrigin](
-    ImplicitlyCopyable, Iterator
+    ImplicitlyCopyable, Iterable, Iterator
 ):
     """Streaming non-overlapping offsets; empty needles visit every byte boundary."""
 
@@ -32,7 +32,11 @@ struct Matches[reverse: Bool, origin: ImmOrigin, needle_origin: ImmOrigin](
     var cursor: Int
     comptime Element = Int
 
-    def __iter__(self) -> Self:
+    comptime IteratorType[
+        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
+    ]: Iterator = Self
+
+    def __iter__(ref self) -> Self:
         return self
 
     def __next__(mut self) raises StopIteration -> Int:
@@ -71,7 +75,7 @@ def rfind_iter[
 
 @fieldwise_init
 struct Splits[reverse: Bool, origin: ImmOrigin, needle_origin: ImmOrigin](
-    ImplicitlyCopyable, Iterator
+    ImplicitlyCopyable, Iterable, Iterator
 ):
     """Streaming borrowed pieces, retaining empty pieces but omitting separators."""
 
@@ -80,7 +84,11 @@ struct Splits[reverse: Bool, origin: ImmOrigin, needle_origin: ImmOrigin](
     var remaining: Int
     comptime Element = Span[UInt8, Self.origin]
 
-    def __iter__(self) -> Self:
+    comptime IteratorType[
+        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
+    ]: Iterator = Self
+
+    def __iter__(ref self) -> Self:
         return self
 
     def __next__(mut self) raises StopIteration -> Self.Element:
@@ -229,7 +237,7 @@ def repeatn(s: Span[mut=False, UInt8, _], n: Int) raises -> List[UInt8]:
 
 @fieldwise_init
 struct Lines[keep_terminator: Bool, origin: ImmOrigin, by_byte: Bool = False](
-    ImplicitlyCopyable, Iterator
+    ImplicitlyCopyable, Iterable, Iterator
 ):
     """Borrowed LF-delimited lines; CR is stripped only immediately before LF."""
 
@@ -237,7 +245,11 @@ struct Lines[keep_terminator: Bool, origin: ImmOrigin, by_byte: Bool = False](
     var start: Int
     comptime Element = Span[UInt8, Self.origin]
 
-    def __iter__(self) -> Self:
+    comptime IteratorType[
+        iterable_mut: Bool, //, iterable_origin: Origin[mut=iterable_mut]
+    ]: Iterator = Self
+
+    def __iter__(ref self) -> Self:
         return self
 
     @inline(.always)

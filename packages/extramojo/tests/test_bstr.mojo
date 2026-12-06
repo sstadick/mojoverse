@@ -193,6 +193,22 @@ def test_find_long_variable_start() raises:
         # assert_equal(answer, expected)
 
 
+def test_enumerate_split_iterator() raises:
+    var data = String("a,b,c")
+    var cursor = SplitIterator(data.as_bytes(), UInt8(ord(",")))
+    assert_equal(s(next(cursor)), "a")
+    var remainder = List[String]()
+    for index, part in enumerate(cursor, start=1):
+        assert_equal(index, len(remainder) + 1)
+        remainder.append(s(part))
+    assert_equal(remainder, [String("b"), String("c")])
+    assert_equal(s(next(cursor)), "b")
+    var tail = enumerate(cursor^)
+    var index, part = next(tail)
+    assert_equal(index, 0)
+    assert_equal(s(part), "c")
+
+
 def test_spilt_iterator() raises:
     var input = "ABCD\tEFGH\tIJKL\nMNOP".as_bytes()
     var expected = [

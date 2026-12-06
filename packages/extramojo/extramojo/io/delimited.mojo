@@ -226,13 +226,12 @@ trait FromDelimited(Copyable & Deinitable):
         ...
 
 
-struct DelimReader[RowType: FromDelimited](Movable):
-    """Read delimited data that is delimited by a single bytes.
+struct DelimReader[RowType: FromDelimited](Movable, IterableOwned):
+    """Read rows separated into fields by a single delimiter byte.
 
-    The `RowType` must implement `FromBytes` which is passed an iterator over the split up line.
-
-    A consuming `for` loop stops on EOF or a read/parse error. To propagate
-    errors instead, call `__next__()` while `__has_next__()` is true.
+    Iterate with `for row in reader^` or `enumerate(reader^)`. Both consume
+    the reader and stop on EOF or a read/parse error. To propagate errors,
+    call `__next__()` while `__has_next__()` is true.
     """
 
     var delim: UInt8
@@ -242,6 +241,7 @@ struct DelimReader[RowType: FromDelimited](Movable):
     var len: Int
     var has_header: Bool
     var header_values: Optional[List[String]]
+    comptime IteratorOwnedType: Iterator = _DelimIterator[Self.RowType]
 
     def __init__(
         out self,
@@ -283,7 +283,7 @@ struct DelimReader[RowType: FromDelimited](Movable):
         self._get_next()
         return ret^
 
-    def __iter__(var self) -> _DelimIterator[Self.RowType]:
+    def __iter__(var self) -> Self.IteratorOwnedType:
         return _DelimIterator(self^)
 
     def _skip_header(mut self) raises:

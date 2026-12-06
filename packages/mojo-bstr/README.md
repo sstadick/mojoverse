@@ -54,6 +54,12 @@ Use `Span(buffer)` for a `List[UInt8]` or `Array[UInt8, N]`, and
 Read-only functions accept immutable spans (mutable spans coerce). Mutation
 functions require mutable spans. Owned transformations return `List[UInt8]`.
 
+Search, split, line, field, and UTF-8 iterators work with `enumerate` and
+`zip`. Use `enumerate(lines(text.as_bytes()), start=1)` for numbered lines.
+Passing a named cursor to `enumerate` starts at its current position
+and leaves it available for further iteration. Byte views still borrow the
+input buffer.
+
 **Views and searchers borrow their source. Keep the owner alive and unchanged
 while using them.** Origins reject returning a view of destroyed local storage,
 but Mojo 1.2 does **not** reject every invalidating mutation: `List.append` can
